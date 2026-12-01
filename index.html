@@ -451,6 +451,14 @@ button.navbtn{cursor:pointer;font-family:inherit}
 .flist{margin-top:12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .frow{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
 .frow span:last-child{text-align:right;overflow-wrap:anywhere}
+/* ============ TEME DE SEZON · 1 Decembrie „Arhitecții Unirii” ============ */
+:root[data-tema="unire"] .band{position:relative;overflow:hidden}
+:root[data-tema="unire"] .band .wrap{position:relative;z-index:1}
+:root[data-tema="unire"] .band::before{content:"";position:absolute;right:0;top:0;bottom:0;width:min(78%,640px);pointer-events:none;
+  background:url(tema/unire/steag.webp) right center/cover no-repeat;opacity:.5;filter:saturate(.9) brightness(.8);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgb(0 0 0 / .55) 30%,#000 70%);mask-image:linear-gradient(90deg,transparent 0,rgb(0 0 0 / .55) 30%,#000 70%)}
+:root[data-tema="unire"] .band h1,:root[data-tema="unire"] .band .eyebrow,:root[data-tema="unire"] .band p{text-shadow:0 1px 8px rgb(9 13 25 / .85)}
+.unire-img{margin:0}.unire-img img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 2px 14px rgb(9 13 25 / .18)}
 /* ============ TEME DE SEZON · Halloween „Templul uitat” ============ */
 :root[data-tema="halloween"]{--hw:url(tema/halloween/)}
 :root[data-tema="halloween"]:not([data-theme="dark"]){--bg:#d6c8a8;--surface:#ece1c6;--line:#c4b38c;--muted:#5c5240;--fg:#1d1a14}
@@ -502,7 +510,7 @@ button.navbtn{cursor:pointer;font-family:inherit}
 (function(){
   const q=new URLSearchParams(location.search).get("tema");
   const d=new Date(),m=d.getMonth()+1,z=d.getDate();
-  let tema=(m===10&&z>=29)||(m===11&&z===1)?"halloween":"";
+  let tema=(m===10&&z>=29)||(m===11&&z===1)?"halloween":(m===11&&z===30)||(m===12&&z===1)?"unire":"";
   if(q==="nu")tema="";else if(q)tema=q;
   if(!tema)return;
   document.documentElement.dataset.tema=tema;
@@ -1361,6 +1369,7 @@ function openLucrare(){
 
 function vHome(v){
   const nx=M.next;let h=annRow();
+  if(document.documentElement.dataset.tema==="unire")h=`<section class="unire-img" aria-label="1 Decembrie"><img src="tema/unire/card.webp" width="1106" height="1386" decoding="async" alt="1 Decembrie 1918, Alba Iulia. La mulți ani, România! Arhitecții României Mari: Gheorghe Pop de Băsești, președintele Marii Adunări Naționale; Vasile Goldiș, a prezentat Rezoluția Unirii; Alexandru Vaida-Voevod, promotor al recunoașterii internaționale a Unirii; Iuliu Maniu, președintele Consiliului Dirigent; Ștefan Cicio-Pop, președintele Consiliului Național Român Central; Iuliu Hossu, a proclamat Unirea în fața mulțimii; Miron Cristea, membru al delegației care a prezentat Actul Unirii. Unitate, Fraternitate, Demnitate."></section>`+h;
   if(M.news.length){
     h+=`<section aria-label="Noutăți" class="news">${M.news.map(n=>`<article class="card newsitem"><div class="label">${n.pub.getTime()===today().getTime()?"Astăzi":esc(fmtDM(n.pub))}</div><h3>${esc(n.titlu)}</h3>${n.text?`<p>${esc(n.text)}</p>`:""}${/^https?:\/\//.test(n.link)?`<a class="newslink" href="${esc(n.link)}" target="_blank" rel="noopener">Deschide ${svg("ext",14)}</a>`:""}</article>`).join("")}</section>`;
   }
