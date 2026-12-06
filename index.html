@@ -2573,7 +2573,7 @@ async function vPushAdmin(host,role){
 }
 
 /* ============ ACTUALIZĂRI AUTOMATE ============ */
-const APP_VERSION="2026.10.31-2";
+const APP_VERSION="2026.12.06-1";
 async function checkVersion(){
   if(S.api&&S.api.mode!=="google")return;
   try{
@@ -2620,23 +2620,31 @@ function keepSessionFresh(){
   }
   return false;
 }
+/* Pe iOS, o cerere pornită chiar înainte ca aplicația să treacă în fundal poate rămâne
+   agățată pentru totdeauna. Înainte, steagul „ocupat” rămânea atunci activ și aplicația nu se
+   mai împrospăta deloc până la închidere. Acum o împrospătare mai veche de 45 s e abandonată. */
+const REFRESH_TIMEOUT=45*1000;
 async function refreshLiveData(forceOnResume=false){
-  if(!S.api||S.api.mode!=="google"||S.loading||S.dataRefreshBusy||document.visibilityState!=="visible")return;
+  if(!S.api||S.api.mode!=="google"||document.visibilityState!=="visible")return;
+  const busy=S.dataRefreshBusy||0;
+  if(busy&&Date.now()-busy<REFRESH_TIMEOUT)return;
+  if(S.loading&&!busy&&!S.lastDataRefresh)return; // prima încărcare e încă în curs
   if(document.querySelector(".viewer")||S.adminBusy)return;
   if(keepSessionFresh())return;
   const elapsed=Date.now()-(S.lastDataRefresh||0);
-  const minAge=forceOnResume?30*1000:3*60*1000;
+  const minAge=forceOnResume?20*1000:2*60*1000;
   if(elapsed<minAge)return;
-  S.dataRefreshBusy=true;
-  try{await loadAll(true)}catch(_){}
-  finally{S.dataRefreshBusy=false}
+  const mine=Date.now();S.dataRefreshBusy=mine;
+  try{await Promise.race([loadAll(true),new Promise(r=>setTimeout(r,REFRESH_TIMEOUT))])}catch(_){}
+  finally{if(S.dataRefreshBusy===mine)S.dataRefreshBusy=0}
 }
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="hidden"){hiddenSince=Date.now();return}
   checkVersion();
-  refreshLiveData(hiddenSince>0&&Date.now()-hiddenSince>=30*1000);
+  refreshLiveData(hiddenSince>0&&Date.now()-hiddenSince>=20*1000);
   hiddenSince=0;
 });
+window.addEventListener("focus",()=>refreshLiveData(true));
 window.addEventListener("pageshow",e=>{
   if(e.persisted){checkVersion();refreshLiveData(true)}
 });
